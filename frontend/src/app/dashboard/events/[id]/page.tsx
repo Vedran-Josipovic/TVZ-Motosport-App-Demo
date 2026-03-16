@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   events, registrations, results,
-  EventDetail, Registration, RegistrationListResponse, ResultsResponse, ResultRow,
+  EventDetail, RegistrationListResponse, ResultsResponse, ResultRow,
   statusLabel, formatTime, ApiError,
 } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
@@ -61,11 +61,9 @@ export default function ManageEventPage() {
     results.getDraft(id).then(r => {
       setEvResults(r);
       // Pre-populate result rows from existing data
-      const rows: Record<string, { flag: string; timeMs: string; score: string }> = {};
       r.classes.forEach(cls => {
-        cls.results.forEach(row => {
-          // We need registrationId — not available in draft results response.
-          // resultRows keyed by startNumber as fallback
+        cls.results.forEach(() => {
+          // registrationId not available in draft results; rows populated on load from confirmed regs
         });
       });
     }).catch(() => {});

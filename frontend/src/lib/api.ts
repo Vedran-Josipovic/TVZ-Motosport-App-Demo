@@ -2,8 +2,7 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
 async function apiFetch<T>(
   path: string,
-  options: RequestInit = {},
-  isServer = false
+  options: RequestInit = {}
 ): Promise<T> {
   const url = `${API_BASE}${path}`;
 

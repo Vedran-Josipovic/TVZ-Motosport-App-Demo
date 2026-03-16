@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { events, registrations, results, EventDetail, ResultsResponse, statusLabel, formatTime, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 
