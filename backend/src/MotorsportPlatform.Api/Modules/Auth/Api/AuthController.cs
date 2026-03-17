@@ -31,11 +31,14 @@ public class AuthController : ControllerBase
     {
         var result = await _auth.LoginAsync(new LoginRequest(dto.Email, dto.Password), ct);
 
+        // Cross-origin (Vercel frontend + Render backend) requires SameSite=None; Secure=true
+        var env = HttpContext.RequestServices.GetRequiredService<IWebHostEnvironment>();
+        var isProd = env.IsProduction();
         var cookieOptions = new CookieOptions
         {
             HttpOnly = true,
-            Secure = Request.IsHttps,
-            SameSite = SameSiteMode.Strict,
+            Secure = isProd,
+            SameSite = isProd ? SameSiteMode.None : SameSiteMode.Lax,
             MaxAge = TimeSpan.FromDays(7)
         };
         Response.Cookies.Append("__msport_session", result.Token, cookieOptions);

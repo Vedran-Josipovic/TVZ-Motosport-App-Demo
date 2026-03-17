@@ -15,6 +15,9 @@ WORKDIR /app
 
 COPY --from=build /app/publish .
 
-EXPOSE 5000
+# Default port — overridden by PORT env var at runtime (Render sets PORT automatically)
+ENV ASPNETCORE_HTTP_PORTS=8080
+
+EXPOSE 8080
 
 ENTRYPOINT ["dotnet", "MotorsportPlatform.Api.dll"]

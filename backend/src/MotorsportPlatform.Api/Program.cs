@@ -15,6 +15,11 @@ using MotorsportPlatform.Api.Shared.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Support PORT env var (Render, Railway, Fly.io etc.)
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrEmpty(port))
+    builder.WebHost.UseUrls($"http://+:{port}");
+
 // Database
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? "Host=localhost;Port=5432;Database=motorsport;Username=motorsport;Password=motorsport";
@@ -57,12 +62,13 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 
-// CORS for Next.js frontend
-var frontendUrl = builder.Configuration["App:FrontendUrl"] ?? "http://localhost:3000";
+// CORS for Next.js frontend (supports comma-separated origins for staging + prod)
+var frontendUrls = (builder.Configuration["App:FrontendUrl"] ?? "http://localhost:3000")
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
-        policy.WithOrigins(frontendUrl)
+        policy.WithOrigins(frontendUrls)
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials());
@@ -121,7 +127,7 @@ app.UseExceptionHandler(errorApp =>
     });
 });
 
-app.UseHttpsRedirection();
+// Note: HTTPS termination handled by reverse proxy (Render, nginx etc.) - no redirect needed here
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
@@ -129,12 +135,11 @@ app.UseAuthorization();
 app.UseHangfireDashboard("/hangfire");
 app.MapControllers();
 
-// Auto-create schema on startup (dev only - use EF Migrations in production)
-if (app.Environment.IsDevelopment())
+// Run EF migrations on startup (creates schema if not exists, safe to call repeatedly)
+using (var scope = app.Services.CreateScope())
 {
-    using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.EnsureCreated();
+    await db.Database.MigrateAsync();
 }
 
 app.Run();
