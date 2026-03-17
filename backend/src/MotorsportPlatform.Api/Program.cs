@@ -12,6 +12,7 @@ using MotorsportPlatform.Api.Modules.Events.Application;
 using MotorsportPlatform.Api.Modules.Results.Application;
 using MotorsportPlatform.Api.Shared.Domain;
 using MotorsportPlatform.Api.Shared.Infrastructure;
+using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,12 +25,16 @@ if (!string.IsNullOrEmpty(port))
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? "Host=localhost;Port=5432;Database=motorsport;Username=motorsport;Password=motorsport";
 
+// Normalize connection string via NpgsqlConnectionStringBuilder so both EF Core and
+// Hangfire receive a clean key=value format (handles Neon URI and any extra params)
+var normalizedConnStr = new NpgsqlConnectionStringBuilder(connectionString).ToString();
+
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(connectionString));
+    options.UseNpgsql(normalizedConnStr));
 
 // Hangfire
 builder.Services.AddHangfire(config =>
-    config.UsePostgreSqlStorage(c => c.UseNpgsqlConnection(connectionString)));
+    config.UsePostgreSqlStorage(c => c.UseNpgsqlConnection(normalizedConnStr)));
 builder.Services.AddHangfireServer();
 
 // Auth JWT
