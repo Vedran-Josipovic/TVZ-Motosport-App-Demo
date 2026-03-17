@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: 'standalone',
+  // standalone output only for Docker builds; Vercel manages output itself
+  ...(process.env.STANDALONE_BUILD === 'true' && { output: 'standalone' }),
 };
 
 export default nextConfig;
