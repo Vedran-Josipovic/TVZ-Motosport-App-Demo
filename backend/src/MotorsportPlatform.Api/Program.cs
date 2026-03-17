@@ -21,13 +21,32 @@ var port = Environment.GetEnvironmentVariable("PORT");
 if (!string.IsNullOrEmpty(port))
     builder.WebHost.UseUrls($"http://+:{port}");
 
-// Database
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? "Host=localhost;Port=5432;Database=motorsport;Username=motorsport;Password=motorsport";
-
-// Normalize connection string via NpgsqlConnectionStringBuilder so both EF Core and
-// Hangfire receive a clean key=value format (handles Neon URI and any extra params)
-var normalizedConnStr = new NpgsqlConnectionStringBuilder(connectionString).ToString();
+// Database — build connection string from individual env vars if present,
+// otherwise fall back to the full connection string in config.
+// Individual vars (DB_HOST, DB_NAME, DB_USER, DB_PASSWORD, DB_PORT) are simpler
+// to set in cloud dashboards and avoid connection string parsing issues.
+string normalizedConnStr;
+var dbHost = Environment.GetEnvironmentVariable("DB_HOST");
+if (!string.IsNullOrEmpty(dbHost))
+{
+    var connBuilder = new NpgsqlConnectionStringBuilder
+    {
+        Host     = dbHost,
+        Database = Environment.GetEnvironmentVariable("DB_NAME") ?? "neondb",
+        Username = Environment.GetEnvironmentVariable("DB_USER") ?? "neondb_owner",
+        Password = Environment.GetEnvironmentVariable("DB_PASSWORD") ?? "",
+        Port     = int.TryParse(Environment.GetEnvironmentVariable("DB_PORT"), out var p) ? p : 5432,
+        SslMode  = SslMode.Require,
+        TrustServerCertificate = true,
+    };
+    normalizedConnStr = connBuilder.ToString();
+}
+else
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+        ?? "Host=localhost;Port=5432;Database=motorsport;Username=motorsport;Password=motorsport";
+    normalizedConnStr = connectionString;
+}
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(normalizedConnStr));
