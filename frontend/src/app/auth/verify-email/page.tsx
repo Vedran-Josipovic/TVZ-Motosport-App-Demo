@@ -38,7 +38,7 @@ function VerifyEmailContent() {
             <div className="text-4xl mb-4">❌</div>
             <h2 className="text-xl font-bold text-gray-900 mb-2">Verification failed</h2>
             <p className="text-gray-600 text-sm">{message || 'This link is invalid or has expired.'}</p>
-            <Link href="/auth/register" className="mt-4 inline-block text-blue-600 text-sm hover:underline">
+            <Link href="/auth/register" className="mt-4 inline-block text-blue-700 text-sm hover:underline">
               Register again
             </Link>
           </>

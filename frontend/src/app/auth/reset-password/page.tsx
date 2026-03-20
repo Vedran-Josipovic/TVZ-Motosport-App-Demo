@@ -50,7 +50,7 @@ function ResetPasswordContent() {
           </button>
         </form>
         <div className="mt-4 text-center">
-          <Link href="/auth/login" className="text-sm text-blue-600 hover:underline">Back to sign in</Link>
+          <Link href="/auth/login" className="text-sm text-blue-700 hover:underline">Back to sign in</Link>
         </div>
       </div>
     </div>

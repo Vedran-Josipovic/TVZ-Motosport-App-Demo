@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MotorsportPlatform.Api.Infrastructure.Data;
 using MotorsportPlatform.Api.Modules.Events.Application;
 using MotorsportPlatform.Api.Modules.Events.Domain;
 using MotorsportPlatform.Api.Modules.Entries.Application;
@@ -45,13 +46,12 @@ public class EventsController : ControllerBase
     }
 
     [HttpGet("my")]
-    [Authorize]
     public async Task<IActionResult> MyEvents(
         [FromQuery] int page = 1,
         [FromQuery] int limit = 20,
         CancellationToken ct = default)
     {
-        var userId = GetCurrentUserId();
+        var userId = GetCurrentUserIdOrDemo();
         var (items, total) = await _events.ListOrganizerAsync(userId, page, limit, ct);
 
         return Ok(new
@@ -90,20 +90,18 @@ public class EventsController : ControllerBase
     }
 
     [HttpGet("{id:guid}/organiser")]
-    [Authorize(Roles = "organiser")]
     public async Task<IActionResult> GetOrganiserView(Guid id, CancellationToken ct)
     {
-        var userId = GetCurrentUserId();
+        var userId = GetCurrentUserIdOrDemo();
         var ev = await _events.GetOrganizerEventAsync(id, userId, ct);
         if (ev == null) return NotFound(new { code = "EVENT_NOT_FOUND", message = "Event not found" });
         return Ok(MapDetail(ev, null));
     }
 
     [HttpPost]
-    [Authorize(Roles = "organiser")]
     public async Task<IActionResult> Create([FromBody] CreateEventDto dto, CancellationToken ct)
     {
-        var userId = GetCurrentUserId();
+        var userId = GetCurrentUserIdOrDemo();
         var req = new CreateEventRequest(
             dto.Name, dto.EventType, dto.Description, dto.VenueName, dto.VenueAddress, dto.Timezone,
             dto.StartsAt, dto.EndsAt, dto.MaxCapacity, dto.WaitlistEnabled ?? false,
@@ -116,10 +114,9 @@ public class EventsController : ControllerBase
     }
 
     [HttpPatch("{id:guid}")]
-    [Authorize(Roles = "organiser")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateEventDto dto, CancellationToken ct)
     {
-        var userId = GetCurrentUserId();
+        var userId = GetCurrentUserIdOrDemo();
         EventStatus? status = dto.Status != null && Enum.TryParse<EventStatus>(dto.Status, true, out var st) ? st : null;
         var req = new UpdateEventRequest(dto.Name, dto.Description, dto.VenueName, dto.VenueAddress,
             dto.Timezone, dto.StartsAt, dto.EndsAt, dto.MaxCapacity, dto.WaitlistEnabled,
@@ -129,20 +126,18 @@ public class EventsController : ControllerBase
     }
 
     [HttpDelete("{id:guid}/cancel")]
-    [Authorize(Roles = "organiser")]
     public async Task<IActionResult> Cancel(Guid id, [FromBody] CancelEventDto? dto, CancellationToken ct)
     {
-        var userId = GetCurrentUserId();
+        var userId = GetCurrentUserIdOrDemo();
         await _events.CancelAsync(id, userId, dto?.Reason, ct);
         return Ok(new { status = "cancelled" });
     }
 
-    private Guid GetCurrentUserId()
+    private Guid GetCurrentUserIdOrDemo()
     {
         var sub = User.FindFirst(ClaimTypes.NameIdentifier)?.Value
-            ?? User.FindFirst("sub")?.Value
-            ?? throw new UnauthorizedAccessException();
-        return Guid.Parse(sub);
+            ?? User.FindFirst("sub")?.Value;
+        return sub != null ? Guid.Parse(sub) : DemoDataSeeder.DemoOrganiserPublicId;
     }
 
     private static object MapSummary(Event e) => new

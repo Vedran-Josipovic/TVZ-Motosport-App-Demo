@@ -4,12 +4,10 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { events, ApiError } from '@/lib/api';
-import { useAuth } from '@/lib/auth-context';
 
 const EVENT_TYPES = ['Rally', 'Autocross', 'Hillclimb', 'TrackDay', 'Other'];
 
 export default function NewEventPage() {
-  const { user, loading } = useAuth();
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -28,11 +26,6 @@ export default function NewEventPage() {
   const [registrationOpensAt, setRegistrationOpensAt] = useState('');
   const [registrationClosesAt, setRegistrationClosesAt] = useState('');
   const [classes, setClasses] = useState<string[]>(['']);
-
-  if (!loading && !user) {
-    router.push('/auth/login');
-    return null;
-  }
 
   const addClassRow = () => setClasses(prev => [...prev, '']);
   const removeClassRow = (i: number) => setClasses(prev => prev.filter((_, idx) => idx !== i));
@@ -70,7 +63,7 @@ export default function NewEventPage() {
   return (
     <div className="max-w-3xl mx-auto">
       <div className="flex items-center gap-3 mb-8">
-        <Link href="/dashboard" className="text-gray-400 hover:text-gray-600 text-sm">← Dashboard</Link>
+        <Link href="/dashboard" className="text-gray-600 hover:text-gray-600 text-sm">← Dashboard</Link>
         <span className="text-gray-300">/</span>
         <h1 className="text-2xl font-bold text-gray-900">Create New Event</h1>
       </div>
@@ -235,11 +228,11 @@ export default function NewEventPage() {
         <div className="bg-white rounded-xl border border-gray-200 p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold text-gray-900">Competition Classes</h2>
-            <button type="button" onClick={addClassRow} className="text-blue-600 hover:text-blue-800 text-sm font-medium">
+            <button type="button" onClick={addClassRow} className="text-blue-700 hover:text-blue-800 text-sm font-medium">
               + Add class
             </button>
           </div>
-          <p className="text-sm text-gray-500">Define competition classes participants can register for (e.g. Stock, Modified, Open).</p>
+          <p className="text-sm text-gray-700">Define competition classes participants can register for (e.g. Stock, Modified, Open).</p>
           {classes.map((cls, i) => (
             <div key={i} className="flex gap-2">
               <input

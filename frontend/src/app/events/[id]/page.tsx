@@ -3,12 +3,10 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { events, registrations, results, EventDetail, ResultsResponse, statusLabel, formatTime, ApiError } from '@/lib/api';
-import { useAuth } from '@/lib/auth-context';
 
 export default function EventDetailPage() {
   const params = useParams();
   const id = params.id as string;
-  const { user } = useAuth();
   const router = useRouter();
 
   const [ev, setEv] = useState<EventDetail | null>(null);
@@ -36,7 +34,6 @@ export default function EventDetailPage() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) { router.push(`/auth/login?returnUrl=/events/${id}`); return; }
     setRegistering(true);
     setRegError('');
     try {
@@ -60,17 +57,17 @@ export default function EventDetailPage() {
     setRegistering(false);
   };
 
-  if (loading || !ev) return <div className="text-center py-12 text-gray-500">Loading...</div>;
+  if (loading || !ev) return <div className="text-center py-12 text-gray-700">Loading...</div>;
 
   const statusColors: Record<string, string> = {
-    published: 'bg-green-100 text-green-700',
-    registrationopen: 'bg-green-100 text-green-700',
-    registration_open: 'bg-green-100 text-green-700',
-    registrationclosed: 'bg-gray-100 text-gray-600',
-    registration_closed: 'bg-gray-100 text-gray-600',
-    resultspublished: 'bg-purple-100 text-purple-700',
-    results_published: 'bg-purple-100 text-purple-700',
-    cancelled: 'bg-red-100 text-red-700',
+    published: 'bg-green-200 text-green-900',
+    registrationopen: 'bg-green-200 text-green-900',
+    registration_open: 'bg-green-200 text-green-900',
+    registrationclosed: 'bg-gray-200 text-gray-800',
+    registration_closed: 'bg-gray-200 text-gray-800',
+    resultspublished: 'bg-purple-200 text-purple-900',
+    results_published: 'bg-purple-200 text-purple-900',
+    cancelled: 'bg-red-200 text-red-900',
   };
 
   return (
@@ -84,35 +81,35 @@ export default function EventDetailPage() {
       <div className="bg-white rounded-xl border border-gray-200 p-8 mb-6">
         <div className="flex items-start justify-between mb-4">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-wide text-blue-600 bg-blue-50 px-2 py-0.5 rounded">
+            <span className="text-xs font-semibold uppercase tracking-wide text-blue-700 bg-blue-100 px-2 py-0.5 rounded">
               {ev.eventType}
             </span>
             <h1 className="text-3xl font-bold text-gray-900 mt-2">{ev.name}</h1>
           </div>
-          <span className={`text-sm font-medium px-3 py-1 rounded-full ${statusColors[ev.status.toLowerCase()] || 'bg-gray-100 text-gray-600'}`}>
+          <span className={`text-sm font-medium px-3 py-1 rounded-full ${statusColors[ev.status.toLowerCase()] || 'bg-gray-200 text-gray-800'}`}>
             {statusLabel(ev.status)}
           </span>
         </div>
 
         <div className="grid grid-cols-2 gap-6 mb-6">
           <div>
-            <p className="text-sm text-gray-500 mb-1">Date</p>
+            <p className="text-sm text-gray-700 mb-1">Date</p>
             <p className="font-medium">{new Date(ev.startsAt).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
-            {ev.endsAt && <p className="text-sm text-gray-500">to {new Date(ev.endsAt).toLocaleDateString('en-GB')}</p>}
+            {ev.endsAt && <p className="text-sm text-gray-700">to {new Date(ev.endsAt).toLocaleDateString('en-GB')}</p>}
           </div>
           <div>
-            <p className="text-sm text-gray-500 mb-1">Venue</p>
+            <p className="text-sm text-gray-700 mb-1">Venue</p>
             <p className="font-medium">{ev.venueName}</p>
-            <p className="text-sm text-gray-500">{ev.venueAddress}</p>
+            <p className="text-sm text-gray-700">{ev.venueAddress}</p>
           </div>
           <div>
-            <p className="text-sm text-gray-500 mb-1">Capacity</p>
+            <p className="text-sm text-gray-700 mb-1">Capacity</p>
             <p className="font-medium">{ev.confirmedCount} / {ev.maxCapacity} confirmed</p>
-            {ev.waitlistEnabled && <p className="text-xs text-gray-500">Waitlist available</p>}
+            {ev.waitlistEnabled && <p className="text-xs text-gray-700">Waitlist available</p>}
           </div>
           {ev.registrationOpensAt && (
             <div>
-              <p className="text-sm text-gray-500 mb-1">Registration</p>
+              <p className="text-sm text-gray-700 mb-1">Registration</p>
               <p className="text-sm">Opens: {new Date(ev.registrationOpensAt).toLocaleString('en-GB')}</p>
               {ev.registrationClosesAt && <p className="text-sm">Closes: {new Date(ev.registrationClosesAt).toLocaleString('en-GB')}</p>}
             </div>
@@ -131,7 +128,7 @@ export default function EventDetailPage() {
             <h2 className="text-lg font-semibold text-gray-900 mb-2">Competition Classes</h2>
             <div className="flex flex-wrap gap-2">
               {ev.classes.map(c => (
-                <span key={c.id} className="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm">{c.name}</span>
+                <span key={c.id} className="bg-gray-200 text-gray-800 px-3 py-1 rounded-full text-sm">{c.name}</span>
               ))}
             </div>
           </div>
@@ -146,10 +143,7 @@ export default function EventDetailPage() {
               </div>
             ) : !showRegForm ? (
               <button
-                onClick={() => {
-                  if (!user) { router.push(`/auth/login`); return; }
-                  setShowRegForm(true);
-                }}
+                onClick={() => setShowRegForm(true)}
                 className="bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700"
               >
                 Register for this event
@@ -261,7 +255,7 @@ export default function EventDetailPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-gray-500 border-b">
+                <tr className="text-left text-gray-700 border-b">
                   <th className="pb-2 pr-4">#</th>
                   <th className="pb-2 pr-4">Driver</th>
                   <th className="pb-2 pr-4">Class</th>
@@ -292,7 +286,7 @@ export default function EventDetailPage() {
               <h3 className="font-semibold text-gray-700 mb-2">{cls.className}</h3>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-gray-500 border-b">
+                  <tr className="text-left text-gray-700 border-b">
                     <th className="pb-2 pr-3">Rank</th>
                     <th className="pb-2 pr-3">#</th>
                     <th className="pb-2 pr-3">Driver</th>
@@ -302,11 +296,11 @@ export default function EventDetailPage() {
                 </thead>
                 <tbody>
                   {cls.results.map((row, i) => (
-                    <tr key={i} className={`border-b border-gray-50 ${row.flag !== 'finisher' ? 'text-gray-400' : ''}`}>
+                    <tr key={i} className={`border-b border-gray-50 ${row.flag !== 'finisher' ? 'text-gray-600' : ''}`}>
                       <td className="py-2 pr-3 font-bold">{row.flag === 'finisher' ? row.rank : ''}</td>
                       <td className="py-2 pr-3 font-mono">{row.startNumber}</td>
                       <td className="py-2 pr-3">{row.displayName}</td>
-                      <td className="py-2 pr-3 text-gray-500">{row.vehicleSummary}</td>
+                      <td className="py-2 pr-3 text-gray-700">{row.vehicleSummary}</td>
                       <td className="py-2">
                         {row.flag === 'finisher'
                           ? (row.timeMs ? formatTime(row.timeMs) : row.score)

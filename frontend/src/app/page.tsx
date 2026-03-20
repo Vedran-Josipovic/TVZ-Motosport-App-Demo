@@ -63,9 +63,9 @@ export default function HomePage() {
       </form>
 
       {loading ? (
-        <div className="text-center py-12 text-gray-500">Loading events...</div>
+        <div className="text-center py-12 text-gray-700">Loading events...</div>
       ) : items.length === 0 ? (
-        <div className="text-center py-12 text-gray-500">No events found.</div>
+        <div className="text-center py-12 text-gray-700">No events found.</div>
       ) : (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -73,20 +73,20 @@ export default function HomePage() {
               <Link key={ev.id} href={`/events/${ev.id}`} className="block">
                 <div className="bg-white rounded-xl border border-gray-200 p-6 hover:shadow-md transition-shadow">
                   <div className="flex justify-between items-start mb-2">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-blue-600 bg-blue-50 px-2 py-0.5 rounded">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-blue-700 bg-blue-100 px-2 py-0.5 rounded">
                       {ev.eventType}
                     </span>
                     <StatusBadge status={ev.status} />
                   </div>
                   <h2 className="text-lg font-semibold text-gray-900 mt-2 mb-1">{ev.name}</h2>
-                  <p className="text-sm text-gray-500 mb-3">
+                  <p className="text-sm text-gray-700 mb-3">
                     {new Date(ev.startsAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
                   </p>
                   <p className="text-sm text-gray-600">{ev.venueName}</p>
-                  <p className="text-xs text-gray-400">{ev.venueAddress}</p>
-                  <div className="mt-4 flex justify-between items-center text-xs text-gray-500">
+                  <p className="text-xs text-gray-600">{ev.venueAddress}</p>
+                  <div className="mt-4 flex justify-between items-center text-xs text-gray-700">
                     <span>{ev.confirmedCount} / {ev.maxCapacity} confirmed</span>
-                    <span className="text-blue-600 font-medium">View →</span>
+                    <span className="text-blue-700 font-medium">View →</span>
                   </div>
                 </div>
               </Link>
@@ -120,18 +120,18 @@ export default function HomePage() {
 
 function StatusBadge({ status }: { status: string }) {
   const colors: Record<string, string> = {
-    published: 'bg-green-100 text-green-700',
-    registrationopen: 'bg-green-100 text-green-700',
-    registration_open: 'bg-green-100 text-green-700',
-    registrationclosed: 'bg-gray-100 text-gray-600',
-    registration_closed: 'bg-gray-100 text-gray-600',
-    resultspublished: 'bg-purple-100 text-purple-700',
-    results_published: 'bg-purple-100 text-purple-700',
-    cancelled: 'bg-red-100 text-red-700',
-    draft: 'bg-yellow-100 text-yellow-700',
+    published: 'bg-green-200 text-green-900',
+    registrationopen: 'bg-green-200 text-green-900',
+    registration_open: 'bg-green-200 text-green-900',
+    registrationclosed: 'bg-gray-200 text-gray-800',
+    registration_closed: 'bg-gray-200 text-gray-800',
+    resultspublished: 'bg-purple-200 text-purple-900',
+    results_published: 'bg-purple-200 text-purple-900',
+    cancelled: 'bg-red-200 text-red-900',
+    draft: 'bg-yellow-200 text-yellow-900',
   };
   return (
-    <span className={`text-xs font-medium px-2 py-0.5 rounded ${colors[status.toLowerCase()] || 'bg-gray-100 text-gray-600'}`}>
+    <span className={`text-xs font-medium px-2 py-0.5 rounded ${colors[status.toLowerCase()] || 'bg-gray-200 text-gray-800'}`}>
       {statusLabel(status)}
     </span>
   );

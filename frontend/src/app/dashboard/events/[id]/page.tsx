@@ -8,8 +8,6 @@ import {
   EventDetail, RegistrationListResponse, ResultsResponse, ResultRow,
   statusLabel, formatTime, ApiError,
 } from '@/lib/api';
-import { useAuth } from '@/lib/auth-context';
-
 type Tab = 'overview' | 'registrations' | 'results';
 const STATUS_TRANSITIONS: Record<string, string[]> = {
   draft: ['published'],
@@ -21,7 +19,6 @@ const STATUS_TRANSITIONS: Record<string, string[]> = {
 export default function ManageEventPage() {
   const params = useParams();
   const id = params.id as string;
-  const { user, loading } = useAuth();
   const router = useRouter();
 
   const [ev, setEv] = useState<EventDetail | null>(null);
@@ -70,12 +67,9 @@ export default function ManageEventPage() {
   }, [id]);
 
   useEffect(() => {
-    if (!loading && !user) { router.push('/auth/login'); return; }
-    if (user) {
-      loadEvent();
-      setFetching(false);
-    }
-  }, [user, loading]);
+    loadEvent();
+    setFetching(false);
+  }, []);
 
   useEffect(() => {
     if (tab === 'registrations') loadRegistrations();
@@ -179,16 +173,16 @@ export default function ManageEventPage() {
     setPublishingResults(false);
   };
 
-  if (loading || fetching || !ev) return <div className="text-center py-12 text-gray-500">Loading...</div>;
+  if (fetching || !ev) return <div className="text-center py-12 text-gray-700">Loading...</div>;
 
   const nextStatuses = STATUS_TRANSITIONS[ev.status.toLowerCase()] || [];
   const confirmedRegs = regData?.items.filter(r => r.status === 'confirmed') || [];
   const statusColors: Record<string, string> = {
-    pending: 'bg-yellow-100 text-yellow-700',
-    confirmed: 'bg-green-100 text-green-700',
+    pending: 'bg-yellow-200 text-yellow-900',
+    confirmed: 'bg-green-200 text-green-900',
     waitlisted: 'bg-blue-100 text-blue-700',
-    rejected: 'bg-red-100 text-red-700',
-    withdrawn: 'bg-gray-100 text-gray-500',
+    rejected: 'bg-red-200 text-red-900',
+    withdrawn: 'bg-gray-200 text-gray-800',
   };
 
   return (
@@ -197,19 +191,19 @@ export default function ManageEventPage() {
       <div className="flex items-start justify-between mb-6">
         <div>
           <div className="flex items-center gap-3 mb-2">
-            <Link href="/dashboard" className="text-gray-400 hover:text-gray-600 text-sm">← Dashboard</Link>
+            <Link href="/dashboard" className="text-gray-600 hover:text-gray-600 text-sm">← Dashboard</Link>
           </div>
           <h1 className="text-2xl font-bold text-gray-900">{ev.name}</h1>
-          <p className="text-gray-500 text-sm mt-1">
+          <p className="text-gray-700 text-sm mt-1">
             {ev.eventType} · {new Date(ev.startsAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
           </p>
         </div>
         <span className={`text-sm font-medium px-3 py-1 rounded-full ${
-          ev.status === 'cancelled' ? 'bg-red-100 text-red-700' :
-          ev.status === 'draft' ? 'bg-yellow-100 text-yellow-700' :
-          ev.status.includes('result') ? 'bg-purple-100 text-purple-700' :
-          ev.status.includes('registration') ? 'bg-green-100 text-green-700' :
-          'bg-green-100 text-green-700'
+          ev.status === 'cancelled' ? 'bg-red-200 text-red-900' :
+          ev.status === 'draft' ? 'bg-yellow-200 text-yellow-900' :
+          ev.status.includes('result') ? 'bg-purple-200 text-purple-900' :
+          ev.status.includes('registration') ? 'bg-green-200 text-green-900' :
+          'bg-green-200 text-green-900'
         }`}>
           {statusLabel(ev.status)}
         </span>
@@ -250,7 +244,7 @@ export default function ManageEventPage() {
                 <button type="submit" disabled={changingStatus} className="text-sm bg-red-600 text-white px-4 py-1.5 rounded-lg hover:bg-red-700 disabled:opacity-50">
                   Confirm Cancel
                 </button>
-                <button type="button" onClick={() => setShowCancelForm(false)} className="text-sm text-gray-500 px-2">
+                <button type="button" onClick={() => setShowCancelForm(false)} className="text-sm text-gray-700 px-2">
                   ✕
                 </button>
               </form>
@@ -267,12 +261,12 @@ export default function ManageEventPage() {
             key={t}
             onClick={() => setTab(t)}
             className={`px-5 py-3 text-sm font-medium border-b-2 -mb-px capitalize ${
-              tab === t ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'
+              tab === t ? 'border-blue-600 text-blue-700' : 'border-transparent text-gray-700 hover:text-gray-700'
             }`}
           >
             {t}
             {t === 'registrations' && regData && (
-              <span className="ml-1.5 bg-gray-100 text-gray-600 text-xs px-1.5 py-0.5 rounded-full">
+              <span className="ml-1.5 bg-gray-200 text-gray-800 text-xs px-1.5 py-0.5 rounded-full">
                 {regData.counts.confirmed}✓
               </span>
             )}
@@ -286,29 +280,29 @@ export default function ManageEventPage() {
           <div className="bg-white rounded-xl border border-gray-200 p-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-4">Event Details</h2>
             <dl className="space-y-3 text-sm">
-              <div><dt className="text-gray-500">Venue</dt><dd className="font-medium">{ev.venueName}</dd></div>
-              <div><dt className="text-gray-500">Address</dt><dd>{ev.venueAddress}</dd></div>
-              <div><dt className="text-gray-500">Starts</dt><dd>{new Date(ev.startsAt).toLocaleString('en-GB')}</dd></div>
-              {ev.endsAt && <div><dt className="text-gray-500">Ends</dt><dd>{new Date(ev.endsAt).toLocaleString('en-GB')}</dd></div>}
-              {ev.registrationOpensAt && <div><dt className="text-gray-500">Reg. Opens</dt><dd>{new Date(ev.registrationOpensAt).toLocaleString('en-GB')}</dd></div>}
-              {ev.registrationClosesAt && <div><dt className="text-gray-500">Reg. Closes</dt><dd>{new Date(ev.registrationClosesAt).toLocaleString('en-GB')}</dd></div>}
+              <div><dt className="text-gray-700">Venue</dt><dd className="font-medium">{ev.venueName}</dd></div>
+              <div><dt className="text-gray-700">Address</dt><dd>{ev.venueAddress}</dd></div>
+              <div><dt className="text-gray-700">Starts</dt><dd>{new Date(ev.startsAt).toLocaleString('en-GB')}</dd></div>
+              {ev.endsAt && <div><dt className="text-gray-700">Ends</dt><dd>{new Date(ev.endsAt).toLocaleString('en-GB')}</dd></div>}
+              {ev.registrationOpensAt && <div><dt className="text-gray-700">Reg. Opens</dt><dd>{new Date(ev.registrationOpensAt).toLocaleString('en-GB')}</dd></div>}
+              {ev.registrationClosesAt && <div><dt className="text-gray-700">Reg. Closes</dt><dd>{new Date(ev.registrationClosesAt).toLocaleString('en-GB')}</dd></div>}
             </dl>
           </div>
           <div className="bg-white rounded-xl border border-gray-200 p-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-4">Capacity</h2>
-            <div className="text-4xl font-bold text-gray-900 mb-1">{ev.confirmedCount} <span className="text-xl text-gray-400 font-normal">/ {ev.maxCapacity}</span></div>
-            <p className="text-sm text-gray-500 mb-4">confirmed entries</p>
+            <div className="text-4xl font-bold text-gray-900 mb-1">{ev.confirmedCount} <span className="text-xl text-gray-600 font-normal">/ {ev.maxCapacity}</span></div>
+            <p className="text-sm text-gray-700 mb-4">confirmed entries</p>
             <div className="w-full bg-gray-100 rounded-full h-2 mb-2">
               <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${Math.min(100, (ev.confirmedCount / ev.maxCapacity) * 100)}%` }} />
             </div>
-            {ev.waitlistEnabled && <p className="text-xs text-gray-500">Waitlist enabled</p>}
+            {ev.waitlistEnabled && <p className="text-xs text-gray-700">Waitlist enabled</p>}
           </div>
           {ev.classes.length > 0 && (
             <div className="bg-white rounded-xl border border-gray-200 p-6 col-span-2">
               <h2 className="text-lg font-semibold text-gray-900 mb-3">Competition Classes</h2>
               <div className="flex flex-wrap gap-2">
                 {ev.classes.map(c => (
-                  <span key={c.id} className="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm">{c.name}</span>
+                  <span key={c.id} className="bg-gray-200 text-gray-800 px-3 py-1 rounded-full text-sm">{c.name}</span>
                 ))}
               </div>
             </div>
@@ -359,7 +353,7 @@ export default function ManageEventPage() {
           </div>
 
           {!regData || regData.items.length === 0 ? (
-            <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-500">
+            <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-700">
               No registrations {regStatus ? `with status "${statusLabel(regStatus)}"` : 'yet'}.
             </div>
           ) : (
@@ -379,12 +373,12 @@ export default function ManageEventPage() {
                 <tbody className="divide-y divide-gray-100">
                   {regData.items.map(reg => (
                     <tr key={reg.id} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 font-mono text-xs text-gray-400">{reg.id.slice(0, 8)}</td>
+                      <td className="px-4 py-3 font-mono text-xs text-gray-600">{reg.id.slice(0, 8)}</td>
                       <td className="px-4 py-3 font-medium">{reg.participant?.displayName ?? '—'}</td>
-                      <td className="px-4 py-3 text-gray-500">{reg.eventClass?.name ?? '—'}</td>
-                      <td className="px-4 py-3 text-gray-500">{reg.vehicleYear} {reg.vehicleMake} {reg.vehicleModel}</td>
+                      <td className="px-4 py-3 text-gray-700">{reg.eventClass?.name ?? '—'}</td>
+                      <td className="px-4 py-3 text-gray-700">{reg.vehicleYear} {reg.vehicleMake} {reg.vehicleModel}</td>
                       <td className="px-4 py-3">
-                        <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${statusColors[reg.status] || 'bg-gray-100 text-gray-600'}`}>
+                        <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${statusColors[reg.status] || 'bg-gray-200 text-gray-800'}`}>
                           {statusLabel(reg.status)}
                         </span>
                       </td>
@@ -406,7 +400,7 @@ export default function ManageEventPage() {
                             />
                           </div>
                         ) : (
-                          <span className="text-gray-400">—</span>
+                          <span className="text-gray-600">—</span>
                         )}
                       </td>
                       <td className="px-4 py-3">
@@ -433,12 +427,12 @@ export default function ManageEventPage() {
                             <button
                               onClick={() => handleWithdraw(reg.id)}
                               disabled={updatingReg === reg.id}
-                              className="text-xs text-gray-400 hover:text-gray-600"
+                              className="text-xs text-gray-600 hover:text-gray-600"
                             >
                               Withdraw
                             </button>
                           )}
-                          {updatingReg === reg.id && <span className="text-xs text-gray-400">...</span>}
+                          {updatingReg === reg.id && <span className="text-xs text-gray-600">...</span>}
                         </div>
                       </td>
                     </tr>
@@ -454,7 +448,7 @@ export default function ManageEventPage() {
       {tab === 'results' && (
         <div className="space-y-6">
           {confirmedRegs.length === 0 ? (
-            <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-500">
+            <div className="bg-white rounded-xl border border-gray-200 p-8 text-center text-gray-700">
               No confirmed entries to enter results for.
             </div>
           ) : (
@@ -480,7 +474,7 @@ export default function ManageEventPage() {
 
                 <table className="w-full text-sm">
                   <thead className="border-b border-gray-100">
-                    <tr className="text-left text-gray-500">
+                    <tr className="text-left text-gray-700">
                       <th className="pb-2 pr-3">#</th>
                       <th className="pb-2 pr-3">Driver</th>
                       <th className="pb-2 pr-3">Class</th>
@@ -497,8 +491,8 @@ export default function ManageEventPage() {
                         <tr key={reg.id}>
                           <td className="py-2 pr-3 font-mono">{reg.startNumber ?? '—'}</td>
                           <td className="py-2 pr-3 font-medium">{reg.participant?.displayName}</td>
-                          <td className="py-2 pr-3 text-gray-500">{reg.eventClass?.name}</td>
-                          <td className="py-2 pr-3 text-gray-500">{reg.vehicleMake} {reg.vehicleModel}</td>
+                          <td className="py-2 pr-3 text-gray-700">{reg.eventClass?.name}</td>
+                          <td className="py-2 pr-3 text-gray-700">{reg.vehicleMake} {reg.vehicleModel}</td>
                           <td className="py-2 pr-3">
                             <select
                               value={row.flag}
@@ -575,7 +569,7 @@ export default function ManageEventPage() {
                       <h3 className="font-medium text-gray-700 mb-2">{cls.className}</h3>
                       <table className="w-full text-sm">
                         <thead>
-                          <tr className="text-left text-gray-500 border-b">
+                          <tr className="text-left text-gray-700 border-b">
                             <th className="pb-2 pr-3">Rank</th>
                             <th className="pb-2 pr-3">#</th>
                             <th className="pb-2 pr-3">Driver</th>
@@ -584,7 +578,7 @@ export default function ManageEventPage() {
                         </thead>
                         <tbody>
                           {cls.results.map((row, i) => (
-                            <tr key={i} className={`border-b border-gray-50 ${row.flag !== 'finisher' ? 'text-gray-400' : ''}`}>
+                            <tr key={i} className={`border-b border-gray-50 ${row.flag !== 'finisher' ? 'text-gray-600' : ''}`}>
                               <td className="py-1.5 pr-3 font-bold">{row.flag === 'finisher' ? row.rank : ''}</td>
                               <td className="py-1.5 pr-3 font-mono">{row.startNumber}</td>
                               <td className="py-1.5 pr-3">{row.displayName}</td>

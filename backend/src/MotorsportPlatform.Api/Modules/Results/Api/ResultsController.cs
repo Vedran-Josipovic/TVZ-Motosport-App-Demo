@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using MotorsportPlatform.Api.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc;
 using MotorsportPlatform.Api.Modules.Results.Application;
 using System.Security.Claims;
@@ -21,19 +22,17 @@ public class ResultsController : ControllerBase
     }
 
     [HttpGet("draft")]
-    [Authorize(Roles = "organiser")]
     public async Task<IActionResult> GetDraft(Guid eventId, CancellationToken ct)
     {
-        var userId = GetCurrentUserId();
+        var userId = GetCurrentUserIdOrDemo();
         var result = await _results.GetDraftResultsAsync(eventId, userId, ct);
         return Ok(result);
     }
 
     [HttpPut]
-    [Authorize(Roles = "organiser")]
     public async Task<IActionResult> Save(Guid eventId, [FromBody] SaveResultsDto dto, CancellationToken ct)
     {
-        var userId = GetCurrentUserId();
+        var userId = GetCurrentUserIdOrDemo();
         var req = new SaveResultsRequest(
             dto.ResultType,
             dto.Rows.Select(r => new ResultRowRequest(r.RegistrationId, r.Flag, r.TimeMs, r.Score)).ToList()
@@ -43,20 +42,18 @@ public class ResultsController : ControllerBase
     }
 
     [HttpPost("publish")]
-    [Authorize(Roles = "organiser")]
     public async Task<IActionResult> Publish(Guid eventId, CancellationToken ct)
     {
-        var userId = GetCurrentUserId();
+        var userId = GetCurrentUserIdOrDemo();
         var result = await _results.PublishResultsAsync(eventId, userId, ct);
         return Ok(result);
     }
 
-    private Guid GetCurrentUserId()
+    private Guid GetCurrentUserIdOrDemo()
     {
         var sub = User.FindFirst(ClaimTypes.NameIdentifier)?.Value
-            ?? User.FindFirst("sub")?.Value
-            ?? throw new UnauthorizedAccessException();
-        return Guid.Parse(sub);
+            ?? User.FindFirst("sub")?.Value;
+        return sub != null ? Guid.Parse(sub) : DemoDataSeeder.DemoOrganiserPublicId;
     }
 }
 

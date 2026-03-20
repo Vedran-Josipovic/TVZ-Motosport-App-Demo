@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using MotorsportPlatform.Api.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc;
 using MotorsportPlatform.Api.Modules.Auth.Application;
 
@@ -47,7 +48,6 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("logout")]
-    [Authorize]
     public IActionResult Logout()
     {
         Response.Cookies.Delete("__msport_session");
@@ -69,7 +69,6 @@ public class AuthController : ControllerBase
     }
 
     [HttpGet("me")]
-    [Authorize]
     public async Task<IActionResult> Me(CancellationToken ct)
     {
         var publicId = Guid.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value

@@ -38,7 +38,7 @@ export default function RegisterPage() {
           <p className="text-gray-600 text-sm">
             We sent a verification link to <strong>{email}</strong>. Click it to activate your account.
           </p>
-          <Link href="/auth/login" className="mt-4 inline-block text-blue-600 text-sm hover:underline">
+          <Link href="/auth/login" className="mt-4 inline-block text-blue-700 text-sm hover:underline">
             Back to sign in
           </Link>
         </div>
@@ -89,7 +89,7 @@ export default function RegisterPage() {
               className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
             />
           </div>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-gray-700">
             By registering you agree to our privacy policy. Your personal data is not sold to third parties.
           </p>
           <button
@@ -102,7 +102,7 @@ export default function RegisterPage() {
         </form>
 
         <div className="mt-4 text-sm text-center text-gray-600">
-          Already have an account? <Link href="/auth/login" className="text-blue-600 hover:underline">Sign in</Link>
+          Already have an account? <Link href="/auth/login" className="text-blue-700 hover:underline">Sign in</Link>
         </div>
       </div>
     </div>

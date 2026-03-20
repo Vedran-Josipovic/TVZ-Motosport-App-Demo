@@ -74,8 +74,8 @@ export default function LoginPage() {
         </form>
 
         <div className="mt-4 flex justify-between text-sm text-gray-600">
-          <Link href="/auth/forgot-password" className="hover:text-blue-600">Forgot password?</Link>
-          <Link href="/auth/register" className="hover:text-blue-600">Create account</Link>
+          <Link href="/auth/forgot-password" className="hover:text-blue-700">Forgot password?</Link>
+          <Link href="/auth/register" className="hover:text-blue-700">Create account</Link>
         </div>
       </div>
     </div>

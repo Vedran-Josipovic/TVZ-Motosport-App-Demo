@@ -159,11 +159,12 @@ app.UseAuthorization();
 app.UseHangfireDashboard("/hangfire");
 app.MapControllers();
 
-// Run EF migrations on startup (creates schema if not exists, safe to call repeatedly)
+// Run EF migrations then seed demo data
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();
+    await DemoDataSeeder.SeedAsync(db);
 }
 
 app.Run();

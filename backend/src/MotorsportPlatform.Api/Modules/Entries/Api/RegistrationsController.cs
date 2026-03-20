@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using MotorsportPlatform.Api.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc;
 using MotorsportPlatform.Api.Modules.Entries.Application;
 using MotorsportPlatform.Api.Modules.Entries.Domain;
@@ -15,10 +16,9 @@ public class RegistrationsController : ControllerBase
     public RegistrationsController(RegistrationService registrations) => _registrations = registrations;
 
     [HttpPost("api/v1/events/{eventId:guid}/registrations")]
-    [Authorize(Roles = "participant")]
     public async Task<IActionResult> Submit(Guid eventId, [FromBody] SubmitRegistrationDto dto, CancellationToken ct)
     {
-        var userId = GetCurrentUserId();
+        var userId = GetCurrentUserIdOrDemo();
         var req = new SubmitRegistrationRequest(
             dto.EventClassId, dto.VehicleMake, dto.VehicleModel,
             dto.VehicleYear, dto.EngineCc, dto.DriveConfig, dto.CustomFieldValues);
@@ -27,7 +27,6 @@ public class RegistrationsController : ControllerBase
     }
 
     [HttpGet("api/v1/events/{eventId:guid}/registrations")]
-    [Authorize(Roles = "organiser")]
     public async Task<IActionResult> GetEventRegistrations(
         Guid eventId,
         [FromQuery] string? status,
@@ -35,7 +34,7 @@ public class RegistrationsController : ControllerBase
         [FromQuery] int limit = 50,
         CancellationToken ct = default)
     {
-        var userId = GetCurrentUserId();
+        var userId = GetCurrentUserIdOrDemo();
         var (items, counts, total) = await _registrations.GetEventRegistrationsAsync(eventId, userId, status, page, limit, ct);
 
         return Ok(new
@@ -49,49 +48,44 @@ public class RegistrationsController : ControllerBase
     }
 
     [HttpGet("api/v1/registrations/{id:guid}")]
-    [Authorize]
     public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
     {
-        var userId = GetCurrentUserId();
+        var userId = GetCurrentUserIdOrDemo();
         var reg = await _registrations.GetByPublicIdAsync(id, userId, ct);
         if (reg == null) return NotFound(new { code = "NOT_FOUND", message = "Registration not found" });
         return Ok(MapRegistration(reg));
     }
 
     [HttpPatch("api/v1/registrations/{id:guid}")]
-    [Authorize(Roles = "organiser")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateRegistrationDto dto, CancellationToken ct)
     {
-        var userId = GetCurrentUserId();
+        var userId = GetCurrentUserIdOrDemo();
         var reg = await _registrations.UpdateRegistrationAsync(id, userId, dto.Status, dto.EventClassId, dto.StartNumber, ct);
         return Ok(MapRegistration(reg));
     }
 
     [HttpPost("api/v1/registrations/{id:guid}/withdraw")]
-    [Authorize(Roles = "participant")]
     public async Task<IActionResult> Withdraw(Guid id, CancellationToken ct)
     {
-        var userId = GetCurrentUserId();
+        var userId = GetCurrentUserIdOrDemo();
         var reg = await _registrations.WithdrawAsync(id, userId, ct);
         return Ok(new { status = "withdrawn" });
     }
 
     [HttpGet("api/v1/events/{eventId:guid}/registrations/export")]
-    [Authorize(Roles = "organiser")]
     public async Task<IActionResult> ExportCsv(Guid eventId, CancellationToken ct)
     {
-        var userId = GetCurrentUserId();
+        var userId = GetCurrentUserIdOrDemo();
         var csv = await _registrations.ExportCsvAsync(eventId, userId, ct);
         var bytes = Encoding.UTF8.GetBytes(csv);
         return File(bytes, "text/csv", $"entries-{eventId}-{DateTime.UtcNow:yyyyMMdd}.csv");
     }
 
-    private Guid GetCurrentUserId()
+    private Guid GetCurrentUserIdOrDemo()
     {
         var sub = User.FindFirst(ClaimTypes.NameIdentifier)?.Value
-            ?? User.FindFirst("sub")?.Value
-            ?? throw new UnauthorizedAccessException();
-        return Guid.Parse(sub);
+            ?? User.FindFirst("sub")?.Value;
+        return sub != null ? Guid.Parse(sub) : DemoDataSeeder.DemoOrganiserPublicId;
     }
 
     private static object MapRegistration(Registration r) => new
